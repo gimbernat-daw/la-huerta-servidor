@@ -47,3 +47,80 @@ function comprobarCupon(codigo) {
     throw error;
   });
 }
+
+// ---------- Versión 2: sesiones y pedidos ----------
+// La sesión viaja en una cookie que pone la API. El navegador la envía
+// sola en cada petición a este mismo servidor: el JavaScript no la ve.
+
+/**
+ * Envía datos a la API (POST, PATCH o DELETE) y devuelve su respuesta.
+ *
+ * Si la API responde con un error, este lleva el código de estado y el
+ * mensaje que explica la API (el campo "detail").
+ *
+ * @param {string} metodo - "POST", "PATCH" o "DELETE".
+ * @param {string} ruta - Ruta dentro de la API, por ejemplo "/sesion".
+ * @param {object} [datos] - Lo que se envía, como JSON.
+ * @returns {Promise<any>} Los datos que devuelve la API.
+ */
+function enviarApi(metodo, ruta, datos) {
+  var opciones = { method: metodo, headers: {} };
+  if (datos !== undefined) {
+    opciones.headers["Content-Type"] = "application/json";
+    opciones.body = JSON.stringify(datos);
+  }
+  return fetch(CONFIG.urlApi + ruta, opciones).then(function (respuesta) {
+    return respuesta.text().then(function (texto) {
+      var cuerpo = null;
+      try {
+        cuerpo = JSON.parse(texto);
+      } catch (e) {
+        cuerpo = null;
+      }
+      if (!respuesta.ok) {
+        var error = new Error("HTTP " + respuesta.status);
+        error.estado = respuesta.status;
+        error.deLaApi = cuerpo != null;
+        error.detalle = cuerpo && typeof cuerpo.detail == "string" ? cuerpo.detail : "";
+        throw error;
+      }
+      return cuerpo;
+    });
+  });
+}
+
+/** Quién ha iniciado sesión, o null si nadie. */
+function leerSesion() {
+  return pedirApi("/sesion").catch(function (error) {
+    if (error.estado == 401 && error.deLaApi) {
+      return null;
+    }
+    throw error;
+  });
+}
+
+function iniciarSesion(usuario, clave) {
+  return enviarApi("POST", "/sesion", { usuario: usuario, clave: clave });
+}
+
+function cerrarSesion() {
+  return enviarApi("DELETE", "/sesion");
+}
+
+/**
+ * Envía la cesta como pedido. La API vuelve a hacer las cuentas.
+ *
+ * @param {Array} lineas - [{ id, cantidad }, ...]
+ * @param {string|null} cupon - Código del cupón aplicado, o null.
+ */
+function hacerPedido(lineas, cupon) {
+  return enviarApi("POST", "/pedidos", { lineas: lineas, cupon: cupon });
+}
+
+function listarPedidos() {
+  return pedirApi("/pedidos");
+}
+
+function marcarEnviado(idPedido) {
+  return enviarApi("PATCH", "/pedidos/" + idPedido, { estado: "enviado" });
+}

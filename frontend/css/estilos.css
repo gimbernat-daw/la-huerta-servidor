@@ -273,6 +273,54 @@ button.secundario {
   font-size: 0.9rem;
 }
 
+/* ---------- Versión 2: pedidos y Mi cuenta ---------- */
+
+button.pedido {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.saludo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.saludo button.secundario {
+  width: auto;
+  margin-top: 0;
+}
+
+.pedidos {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  border: 1px solid #e0e6dd;
+  border-radius: 10px;
+}
+
+.pedidos th,
+.pedidos td {
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid #eef1ec;
+}
+
+.pedidos td {
+  white-space: nowrap;
+}
+
+.pedidos th {
+  font-size: 0.85rem;
+  color: #6b7a6c;
+}
+
+.pedidos button {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.85rem;
+}
+
 @media (max-width: 800px) {
   .contenedor {
     grid-template-columns: 1fr;

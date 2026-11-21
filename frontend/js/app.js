@@ -121,6 +121,60 @@ document.getElementById("vaciar").addEventListener("click", function () {
   actualizarCarrito();
 });
 
+// ---------- Versión 2: hacer el pedido ----------
+var mensajePedido = document.getElementById("mensaje-pedido");
+
+function mostrarMensajePedido(texto, enlace) {
+  mensajePedido.textContent = texto;
+  if (enlace) {
+    var a = document.createElement("a");
+    a.href = "cuenta.html";
+    a.textContent = enlace;
+    mensajePedido.appendChild(document.createTextNode(" "));
+    mensajePedido.appendChild(a);
+  }
+}
+
+document.getElementById("hacer-pedido").addEventListener("click", function () {
+  if (carrito.length == 0) {
+    mostrarMensajePedido("La cesta está vacía.");
+    return;
+  }
+
+  var lineas = carrito.map(function (linea) {
+    return { id: linea.id, cantidad: linea.cantidad };
+  });
+  var cupon = cuponActivo ? cuponActivo.codigo : null;
+
+  mostrarMensajePedido("Enviando el pedido...");
+  hacerPedido(lineas, cupon)
+    .then(function (pedido) {
+      vaciarCarrito();
+      campoCupon.value = "";
+      mensajeCupon.textContent = "";
+      actualizarCarrito();
+      mostrarMensajePedido(
+        "Pedido nº " + pedido.id + " guardado (" + formatearPrecio(pedido.total) + ").",
+        "Ver mis pedidos"
+      );
+      // El stock ha cambiado: se vuelve a pedir el catálogo.
+      return cargarProductos().then(function (productos) {
+        PRODUCTOS = productos;
+        actualizarCatalogo();
+        actualizarCarrito();
+      });
+    })
+    .catch(function (error) {
+      if (error.estado == 401 && error.deLaApi) {
+        mostrarMensajePedido("Para hacer el pedido tienes que iniciar sesión.", "Ir a Mi cuenta");
+      } else if (error.deLaApi && error.detalle) {
+        mostrarMensajePedido("No se ha podido hacer el pedido: " + error.detalle + ".");
+      } else {
+        mostrarMensajePedido("ERROR: no se ha podido hacer el pedido. La API no responde (" + error.message + ").");
+      }
+    });
+});
+
 function mostrarErrorCatalogo(error) {
   var detalle = error.estado ? error.message : "sin respuesta del servidor";
   listaProductos.innerHTML = "";

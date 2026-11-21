@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>La Huerta · Mi cuenta</title>
+    <link rel="stylesheet" href="css/estilos.css" />
+  </head>
+  <body>
+    <header class="cabecera">
+      <div class="marca">
+        <span class="logo">🥕</span>
+        <h1>La Huerta</h1>
+      </div>
+      <nav>
+        <a href="index.html">Catálogo</a>
+        <a href="contacto.html">Contacto</a>
+        <a href="ofertas.html">Ofertas</a>
+        <a href="cuenta.html" class="activo">Mi cuenta</a>
+      </nav>
+    </header>
+
+    <main class="contenedor una-columna">
+      <p id="estado-cuenta" class="aviso">Comprobando la sesión...</p>
+
+      <section id="bloque-entrar" hidden>
+        <h2>Inicia sesión</h2>
+        <p>Para hacer pedidos necesitas una cuenta. Las cuentas las crea el administrador de la tienda.</p>
+
+        <form id="form-entrar">
+          <div class="campo">
+            <label for="usuario">Usuario</label>
+            <input type="text" id="usuario" name="usuario" autocomplete="username" />
+          </div>
+
+          <div class="campo">
+            <label for="clave">Contraseña</label>
+            <input type="password" id="clave" name="clave" autocomplete="current-password" />
+          </div>
+
+          <button type="submit">Entrar</button>
+        </form>
+
+        <p id="mensaje-entrar" class="error"></p>
+      </section>
+
+      <section id="bloque-cuenta" hidden>
+        <div class="saludo">
+          <h2 id="saludo"></h2>
+          <button id="salir" class="secundario">Cerrar sesión</button>
+        </div>
+
+        <h3 id="titulo-pedidos">Mis pedidos</h3>
+        <p id="sin-pedidos" class="aviso" hidden>Todavía no hay pedidos.</p>
+        <table id="tabla-pedidos" class="pedidos" hidden>
+          <thead>
+            <tr id="cabecera-pedidos"></tr>
+          </thead>
+          <tbody id="lineas-pedidos"></tbody>
+        </table>
+        <p id="mensaje-cuenta" class="aviso"></p>
+      </section>
+    </main>
+
+    <footer class="pie">
+      <p>La Huerta · Proyecto de prácticas · CFGS DAW · Luis Camuñas</p>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/catalogo.js"></script>
+    <script src="js/cuenta.js"></script>
+  </body>
+</html>
